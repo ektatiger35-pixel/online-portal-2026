@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yadgar General Transport And Contracting Company</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyC4UjHfu5grKiZPlvdFk67R2BTGz-9Tswo",
+  authDomain: "online-portal-2026.firebaseapp.com",
+  databaseURL: "https://online-portal-2026-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "online-portal-2026",
+  storageBucket: "online-portal-2026.firebasestorage.app",
+  messagingSenderId: "137056620558",
+  appId: "1:137056620558:web:5dd3d6a6cf0c4c11d82c5f"
+};
+let db = null;
+try{ firebase.initializeApp(firebaseConfig); db = firebase.database(); }catch(e){ console.log("Firebase error", e); }
+</script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:linear-gradient(180deg,#1a0a2e,#0a0a2e 40%,#3b1a6d);min-height:100vh;color:#fff;padding-bottom:20px;position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.18) 50%,rgba(255,204,0,0.22) 52%,rgba(255,255,255,0.18) 54%,transparent 65%);transform:skewX(-20deg);pointer-events:none;z-index:999;animation:pageShine 6s linear infinite}
+@keyframes pageShine{0%{left:-80%}100%{left:160%}}
+#loginScreen{position:fixed;inset:0;background:linear-gradient(180deg,#1a0a2e,#0a0a2e 40%,#3b1a6d);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.login-box{background:#fff;color:#000;width:100%;max-width:420px;border-radius:16px;padding:24px;text-align:center;box-shadow:0 0 40px rgba(255,204,0,0.4);margin:auto}
+.login-box h1{margin:0;font-size:18px;color:#111} .login-box h1 span{color:#ffaa00}
+.login-box p{font-size:12px;color:#666;margin:6px 0 16px}
+.login-box input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:15px}
+.login-box button{width:100%;padding:12px;background:#ffcc00;border:none;border-radius:10px;font-weight:bold;font-size:15px;cursor:pointer;margin-top:8px}
+.login-hint{background:#fff8e1;border:1px solid #ffcc00;border-radius:10px;padding:10px;font-size:12px;text-align:left;margin-top:12px;line-height:1.7}
+#loginError{color:#e53935;font-size:12px;font-weight:bold;display:none;margin-top:8px}
+#appContent{display:none}
+.online-box{background:#f7f7f7;border:1px solid #ddd;border-radius:10px;padding:10px;text-align:left;margin-top:12px;font-size:12px}
+.online-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
+.dot-online{color:#4CAF50;font-weight:bold} .dot-offline{color:#999}
+.forgot-link{font-size:12px;color:#2196F3;cursor:pointer;text-decoration:underline;margin-top:10px;display:block}
+.sync-badge{background:#4CAF50;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.card1{position:relative;overflow:hidden}
+.card1::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,0.35),transparent);transform:skewX(-20deg);animation:cardShine 4s ease-in-out infinite}
+@keyframes cardShine{0%{left:-120%}60%,100%{left:160%}}
+.card1:nth-child(2)::after{animation-delay:0.8s} .card1:nth-child(3)::after{animation-delay:1.6s} .card1:nth-child(4)::after{animation-delay:2.4s} .card1:nth-child(5)::after{animation-delay:3.2s}
+.top{background:#000;border-bottom:2px solid #ffaa00;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,204,0,0.35),transparent);transform:skewX(-20deg);animation:pageShine 5s linear infinite;pointer-events:none}
+.top h1{font-size:13px;margin:0;line-height:1.3}
+.top span{color:#8aff8a;font-size:11px}
+.logout{background:#e53935;color:#fff;border:none;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer}
+.month-bar{background:#ffcc00;color:#000;padding:10px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;font-weight:bold;position:relative;overflow:hidden}
+.month-bar::after{content:"";position:absolute;top:0;left:-80%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,0.6),transparent);transform:skewX(-20deg);animation:pageShine 4s linear infinite;pointer-events:none}
+.month-bar select{padding:8px;border-radius:8px;border:1px solid #000;font-weight:bold;min-width:160px}
+.wrap{max-width:1150px;margin:0 auto;padding:12px}
+.cards{display:flex;gap:10px;flex-wrap:wrap}
+.card1{flex:1;min-width:160px;background:rgba(255,255,255,0.12);border-radius:12px;padding:12px;border:1px solid #ffffff22}
+.card1 p{margin:0;font-size:12px;color:#ddd} .card1 h2{margin:4px 0;font-size:18px} .card1 small{color:#ffcc00;font-size:11px;font-weight:bold}
+.card-vat{background:rgba(255,204,0,0.25);border:1px solid #ffcc00}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:none;padding:9px 14px;border-radius:20px;font-weight:bold;cursor:pointer;background:#ffffff22;color:#fff}
+.tabs button.active{background:#ffcc00;color:#000;box-shadow:0 0 15px #ffcc00}
+.panel{background:#fff;color:#000;border-radius:14px;padding:14px;overflow-x:auto;position:relative;overflow:hidden}
+.panel::after{content:"";position:absolute;top:0;left:-80%;width:30%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,204,0,0.12),transparent);transform:skewX(-20deg);animation:pageShine 7s linear infinite;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{padding:10px;border:1px solid #ccc;border-radius:8px;flex:1;min-width:120px;font-size:14px}
+input.edit{padding:7px;border:1px solid #ddd;border-radius:6px;width:100%;min-width:50px}
+input.edit:focus{border-color:#ffaa00;outline:none;background:#fffbe6}
+textarea.edit-desc{width:100%;min-width:180px;min-height:38px;max-height:120px;padding:7px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:Arial;resize:none;overflow:hidden;line-height:1.4;white-space:pre-wrap;word-wrap:break-word}
+textarea.edit-desc:focus{border-color:#ffaa00;outline:none;background:#fffbe6}
+td.desc-cell{white-space:normal !important;word-wrap:break-word;word-break:break-word;overflow-wrap:break-word;text-align:left !important;min-width:180px;max-width:260px;line-height:1.4;vertical-align:top;padding:8px 6px}
+td.desc-cell span{display:block;white-space:pre-wrap;word-break:break-word}
+.char-count{font-size:10px;color:#888;text-align:right;display:block}
+.btn{padding:10px 14px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;position:relative;overflow:hidden}
+.btn-yellow{background:#ffcc00;color:#000} .btn-blue{background:#2196F3;color:#fff} .btn-dark{background:#111;color:#fff} .btn-green{background:#4CAF50;color:#fff} .btn-red{background:#e53935;color:#fff} .btn-small{padding:6px 10px;font-size:12px} .btn-purple{background:#7b1fa2;color:#fff} .btn-orange{background:#ff6d00;color:#fff} .btn-teal{background:#009688;color:#fff}
+table{width:100%;border-collapse:collapse;min-width:820px;margin-top:10px;table-layout:auto}
+th{background:#111;color:#fff;padding:9px;font-size:12px}
+td{padding:8px;border-bottom:1px solid #eee;text-align:center;font-size:13px;vertical-align:top;height:auto}
+td.left{text-align:left;font-weight:bold} td.vat{color:#b77900;font-weight:bold;background:#fff8e1}
+tfoot td{background:#f7f7f7;font-weight:bold;border-top:2px solid #111}
+.bars{display:flex;align-items:flex-end;gap:14px;height:220px;border-bottom:3px solid #111;padding:10px 10px 0;justify-content:center}
+.bar-wrap{text-align:center;flex:1}
+.bar{margin:0 auto;width:42px;background:linear-gradient(180deg,#ffcc00,#ff3d00);border-radius:8px 8px 0 0;position:relative;animation:barGlow 3s ease-in-out infinite}
+@keyframes barGlow{0%,100%{box-shadow:0 0 0 rgba(255,204,0,0)}50%{box-shadow:0 0 18px rgba(255,204,0,0.9)}}
+.bar span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:bold;color:#0a7a2e;white-space:nowrap}
+.grand-box{background:#111;color:#fff;border-radius:14px;padding:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:14px}
+.grand-box b{color:#ffcc00}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:12px;z-index:99}
+.modal.open{display:flex}
+.modal-box{background:#fff;color:#000;width:100%;max-width:1050px;border-radius:14px;padding:16px;margin-top:20px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.totals{margin-top:12px;background:#f7f7f7;border-radius:10px;padding:12px;display:flex;justify-content:flex-end}
+.totals table{min-width:300px;width:360px;margin:0} .totals td{border:none;text-align:right}
+.site-row td{background:#ffcc00;font-weight:bold;text-align:left}
+.site-chip{display:inline-block;background:#ffcc00;color:#000;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin:2px}
+.month-chip{display:inline-block;background:#111;color:#ffcc00;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin:2px;cursor:pointer}
+.month-chip.active{background:#ffcc00;color:#000}
+#importLog{background:#111;color:#8aff8a;padding:10px;border-radius:8px;font-size:12px;white-space:pre-wrap;max-height:300px;overflow:auto;margin-top:10px;display:none}
+.viewer-note{background:#fff3cd;border:1px solid #ffcc00;border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px;display:none}
+.badge-admin{background:#e53935;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.badge-editor{background:#2196F3;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.badge-viewer{background:#4CAF50;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="loginScreen">
+<div class="login-box">
+<h1>YADGAR <span>GENERAL CONTRACTING</span><br> & TRANSPORT L.L.C</h1>
+<p>MONTHLY DATA SHEET - LOGIN TO CONTINUE</p>
+<div id="syncStatus" class="sync-badge">SYNCED EVERYWHERE - Live Cloud</div>
+<div id="setupBox" style="display:none;background:#e8f5e9;border:1px solid #4CAF50;border-radius:10px;padding:12px;margin-top:12px;text-align:left">
+<b>FIRST TIME SETUP - CREATE ADMIN</b><br><span style="font-size:12px">No user found. Create your own Admin account.</span><br>
+<input id="setupUser" placeholder="Choose Username" style="margin-top:8px">
+<input id="setupPass" type="password" placeholder="Choose Password" style="margin-top:6px">
+<input id="setupMobile" placeholder="Mobile Number" style="margin-top:6px">
+<button onclick="createFirstAdmin()" style="background:#4CAF50;color:#fff">CREATE ADMIN ACCOUNT</button>
+</div>
+<input id="loginUser" placeholder="Username" autocomplete="off" style="margin-top:10px">
+<input id="loginPass" type="password" placeholder="Password" onkeydown="if(event.key==='Enter') doLogin()">
+<div id="loginError">Wrong Username or Password</div>
+<button onclick="doLogin()">LOGIN</button>
+<span class="forgot-link" onclick="openForgotModal()">Forgot Password? Reset with Mobile OTP</span>
+<div class="login-hint"><b>SECURE LOGIN</b><br>Enter your Username and Password to login.</div>
+<div class="online-box"><b>ALL USERS - LIVE STATUS EVERYWHERE</b><div id="loginUserList"></div></div>
+</div>
+</div>
+<div id="forgotModal" class="modal">
+<div class="modal-box" style="max-width:420px">
+<div class="modal-head"><h3 style="margin:0">FORGOT PASSWORD - MOBILE OTP</h3><button class="btn btn-red btn-small" onclick="closeForgotModal()">X</button></div>
+<div id="forgotStep1">
+<p style="font-size:12px;color:#555">Enter your Username and Mobile Number saved by Admin.</p>
+<input id="fpUser" placeholder="Username" style="width:100%;margin:6px 0">
+<input id="fpMobile" placeholder="Mobile Number" style="width:100%;margin:6px 0">
+<button class="btn btn-blue" style="width:100%" onclick="sendOTP()">SEND OTP</button>
+<div id="fpError1" style="color:#e53935;font-size:12px;font-weight:bold;display:none;margin-top:8px"></div>
+</div>
+<div id="forgotStep2" style="display:none">
+<p style="font-size:12px;color:#555">OTP has been sent. Enter OTP and set new password.</p>
+<input id="fpOTP" placeholder="6 Digit OTP" style="width:100%;margin:6px 0" maxlength="6">
+<input id="fpNewPass" type="password" placeholder="New Password" style="width:100%;margin:6px 0">
+<input id="fpNewPass2" type="password" placeholder="Confirm New Password" style="width:100%;margin:6px 0">
+<button class="btn btn-green" style="width:100%" onclick="verifyOTPAndReset()">VERIFY OTP & RESET PASSWORD</button>
+<button class="btn btn-yellow" style="width:100%;margin-top:6px" onclick="sendOTP()">RESEND OTP</button>
+<div id="fpError2" style="color:#e53935;font-size:12px;font-weight:bold;display:none;margin-top:8px"></div>
+<div id="fpDemoOTP" style="background:#fff8e1;border:1px solid #ffcc00;padding:8px;border-radius:8px;font-size:12px;margin-top:8px;display:none"></div>
+</div>
+</div>
+</div>
+<div id="appContent">
+<div class="top">
+<div><h1>YADGAR GENERAL TRANSPORT AND<br>CONTRACTING COMPANY</h1><span>ONLINE - User: <span id="currentUserLabel">-</span> - <span id="currentRoleLabel">-</span> - <span id="topMonth">OCT 2026</span> - VAT 5% - <span id="syncStatusTop">SYNC: LIVE CLOUD</span></span></div>
+<div style="display:flex;gap:6px;align-items:center">
+<span id="topUserArea" style="display:flex;gap:6px;align-items:center">
+<span id="currentUserBadge" style="background:#ffcc00;color:#000;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:bold"><span id="currentUserLabel2">-</span> - <span id="currentRoleLabel2">-</span></span>
+<button class="btn btn-purple btn-small admin-only" onclick="openUserModal()">USERS - ADMIN PANEL</button>
+</span>
+<button class="btn btn-small" style="background:#fff;color:#000" onclick="toggleTopUser()" id="toggleUserBtn">HIDE USER</button>
+<button class="logout" onclick="doLogout()">LOGOUT</button>
+</div>
+</div>
+<div class="month-bar">
+<span>MONTH:</span>
+<select id="monthSelect" onchange="switchMonth(this.value)"></select>
+<button class="btn btn-dark btn-small admin-editor-only" onclick="addNewMonthPrompt()">+ NEW MONTH</button>
+<button class="btn btn-purple btn-small admin-editor-only" onclick="addNewSitePrompt()">+ NEW SITE</button>
+<button class="btn btn-orange btn-small admin-editor-only" onclick="document.getElementById('upFile').click()">UPLOAD</button>
+<button class="btn btn-green btn-small admin-editor-only" onclick="openNewInvoice()">+ NEW INVOICE</button>
+<input type="file" id="upFile" accept=".csv,.xlsx,.xls" style="display:none">
+<span id="monthInfo" style="font-size:12px;font-weight:normal"></span>
+</div>
+<div class="wrap">
+<div class="viewer-note" id="viewerNote"><b>VIEW ONLY MODE</b> - You can see Dashboard, Sites and Monthly. You cannot Edit, Add, Delete or Upload.</div>
+<div style="background:#fff;border-radius:10px;padding:10px;color:#000;font-size:12px;margin-bottom:10px"><b>ONLINE USERS NOW (EVERYWHERE):</b> <span id="onlineUsersTop"></span> | <span id="lastSync" style="color:#4CAF50">Last Sync: -</span></div>
+<div class="cards">
+<div class="card1"><p>Total Invoices - <span class="cardMonth">OCT 2026</span></p><h2 id="cInv">0</h2><small id="cInv2">Sites</small></div>
+<div class="card1"><p>Total Amount (Without VAT)</p><h2 id="cAmt">AED 0</h2><small>Same As Excel</small></div>
+<div class="card1 card-vat"><p>Total VAT 5%</p><h2 id="cVat">AED 0</h2><small>Amount x 0.05</small></div>
+<div class="card1"><p>Grand Total With VAT</p><h2 id="cGrand">AED 0</h2><small>Amount + VAT</small></div>
+<div class="card1"><p>Total Hrs | Trips</p><h2 id="cHrs">0 Hrs</h2><small id="cTrips"></small></div>
+</div>
+<div class="tabs">
+<button id="tDash" class="active" onclick="show('dash')">DASHBOARD</button>
+<button id="tAdd" class="admin-editor-only" onclick="show('add')">ADD / UPLOAD</button>
+<button id="tAll" onclick="show('all')">ALL DATA</button>
+<button id="tSite" onclick="show('site')">SITE WISE</button>
+<button id="tMonth" onclick="show('month')">MONTHLY</button>
+</div>
+<div id="p-dash" class="panel">
+<h3>Site Wise Amount - <span class="cardMonth">OCT 2026</span></h3>
+<div class="row">
+<select id="filterSite" onchange="onFilterSiteChange(this.value)" style="max-width:220px"><option value="All">Site Wise</option></select>
+<button class="btn btn-yellow" onclick="exportCSV()">EXPORT EXCEL</button>
+<button class="btn btn-green" onclick="exportPDF()">SAVE DATA PDF</button>
+<button class="btn btn-dark admin-editor-only" onclick="openNewInvoice()">+ NEW INVOICE</button>
+<button class="btn btn-red btn-small admin-editor-only" onclick="clearCurrentMonth()">CLEAR THIS MONTH</button>
+<button class="btn btn-orange btn-small admin-editor-only" onclick="fixAllVat()">FIX VAT</button></div>
+<div style="margin-top:8px;font-size:12px;color:#555">Sites: <span id="siteChips"></span></div>
+<div class="bars" id="bars"></div>
+<div class="grand-box"><span>Monthly Amount: <b id="gAmt">AED 0</b></span><span>VAT 5%: <b id="gVat">AED 0</b></span><span>Grand Total: <b id="gGrand">AED 0</b></span></div>
+<h3 style="margin-top:16px">Recent Invoices</h3><div id="recent"></div>
+</div>
+<div id="p-add" class="panel" style="display:none">
+<h3>IMPORT FILE</h3>
+<div style="background:#e8f5e9;border:1px solid #4CAF50;border-radius:10px;padding:12px;font-size:13px;line-height:1.7">
+<b>Import Rules:</b><br>
+<b>1. FORMULA:</b> AMOUNT = G*I, VAT = J*0.05, TOTAL HRS = SUM(D:F)<br>
+<b>2. CONTINUATION ROWS:</b> Rows with empty INVOICE are imported with previous INVOICE number.<br>
+<b>3. FOOTER:</b> TOTAL AMOUNT / GRAND TOTAL rows are skipped.
+</div>
+<div class="row" style="margin-top:10px">
+<button class="btn btn-dark" onclick="openNewInvoice()">+ NEW INVOICE</button>
+<button class="btn btn-blue" onclick="document.getElementById('upFile').click()">UPLOAD EXCEL / CSV</button>
+<button class="btn btn-green" onclick="exportPDF()">SAVE DATA PDF</button>
+<button class="btn btn-yellow" onclick="exportCSV()">EXPORT EXCEL</button>
+<button class="btn btn-red" onclick="clearCurrentMonth()">CLEAR</button>
+<button class="btn btn-orange" onclick="fixAllVat()">FIX VAT</button>
+</div>
+<div id="importLog"></div>
+<div style="margin-top:10px"><b>All Sites:</b> <span id="siteChips2"></span></div>
+<div style="margin-top:10px"><b>All Months:</b> <span id="allMonths"></span></div>
+</div>
+<div id="p-all" class="panel" style="display:none">
+<h3>All Data - <span class="cardMonth">OCT 2026</span></h3>
+<div class="row" style="margin-bottom:8px"><button class="btn btn-dark btn-small admin-editor-only" onclick="openNewInvoice()">+ NEW INVOICE</button><span id="viewOnlyLabel" style="font-size:12px;color:#e53935;font-weight:bold;display:none">VIEW ONLY</span></div>
+<input id="searchAll" placeholder="Search Inv / Veh No / Vehicle / Site..." oninput="renderAll()" style="width:100%">
+<table><thead><tr><th>INVOICE</th><th>VEH NO</th><th>VEHICLE TYPE / DESCRIPTION</th><th>TRIPS</th><th>HOURS</th><th>OT</th><th>TOTAL HRS</th><th>LPO PRICE</th><th>PRICE</th><th>AMOUNT</th><th>VAT 5%</th><th>SITE</th><th class="admin-editor-only">Action</th></tr></thead><tbody id="tbodyAll"></tbody><tfoot><tr><td colspan="9">TOTAL AMOUNT</td><td id="tAmt">0</td><td id="tVat">0</td><td>VAT 5%</td><td class="admin-editor-only"></td></tr><tr><td colspan="9">GRAND TOTAL</td><td colspan="2" id="tGrand">0</td><td colspan="2"></td></tr></tfoot></table>
+</div>
+<div id="p-site" class="panel" style="display:none">
+<h3>Site Wise Summary - <span class="cardMonth">OCT 2026</span></h3>
+<table><thead><tr><th>Site</th><th>Invoices</th><th>Total Hrs</th><th>Total Trips</th><th>Total Amount</th><th>VAT 5%</th><th>Total With VAT</th><th class="admin-editor-only">Action</th></tr></thead><tbody id="tbodySite"></tbody><tfoot><tr><td><b>TOTAL</b></td><td id="fInv"></td><td id="fHrs"></td><td id="fTrips"></td><td id="fAmt"></td><td id="fVat"></td><td id="fGrand"></td><td class="admin-editor-only"></td></tr></tfoot></table>
+</div>
+<div id="p-month" class="panel" style="display:none">
+<h3>Monthly Summary - All Months</h3>
+<table><thead><tr><th>Month</th><th>Invoices</th><th>Hours</th><th>Trips</th><th>Amount</th><th>VAT 5%</th><th>Grand Total</th><th>Action</th></tr></thead><tbody id="monthTable"></tbody></table>
+<button class="btn btn-green" onclick="exportPDF()">SAVE DATA PDF - <span class="cardMonth">OCT 2026</span></button>
+</div>
+</div>
+</div>
+<div id="userModal" class="modal">
+<div class="modal-box" style="max-width:650px">
+<div class="modal-head"><h3 style="margin:0">USER MANAGEMENT - ADMIN PANEL ONLY</h3><button class="btn btn-red btn-small" onclick="closeUserModal()">X CLOSE</button></div>
+<p style="font-size:12px;color:#555">Only ADMIN can see this panel. Only ADMIN can add / delete users. <b style="color:#e53935">No one can delete ADMIN.</b></p>
+<div class="row"><input id="newUserName" placeholder="Username"><input id="newUserPass" placeholder="Password"><input id="newUserMobile" placeholder="Mobile"><select id="newUserRole" style="max-width:160px"><option value="VIEWER">VIEWER - View Only</option><option value="EDITOR">EDITOR - Can Edit</option><option value="ADMIN">ADMIN - Full Control</option></select><button class="btn btn-green" onclick="addUser()">+ ADD USER - ADMIN ONLY</button></div>
+<table style="min-width:0"><thead><tr><th>Username</th><th>Mobile</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="userTable"></tbody></table>
+</div>
+</div>
+<div id="modal" class="modal">
+<div class="modal-box">
+<div class="modal-head"><h3 id="modalTitle" style="margin:0">New Invoice</h3><button class="btn btn-red btn-small" onclick="closeModal()">X CLOSE</button></div>
+<div class="row" style="margin-top:12px">
+<input id="eInvNo" placeholder="INVOICE - e.g. 0431">
+<select id="eSite"></select>
+<input id="eDate" type="date" value="2026-10-31">
+<select id="eStatus"><option>Pending</option><option>Paid</option></select>
+</div>
+<p style="font-size:12px;color:#555;margin:10px 0 0">Enter LPO then PRICE = LPO / 260, Enter AMOUNT then PRICE = AMOUNT / TOTAL HRS. Limit 80 chars.</p>
+<table><thead><tr><th>S/N</th><th>VEH NO</th><th style="min-width:200px">VEHICLE TYPE / DESCRIPTION</th><th>TRIPS</th><th>HOURS</th><th>OT</th><th>TOTAL HRS</th><th>LPO PRICE</th><th>PRICE</th><th>AMOUNT</th><th>VAT 5%</th><th>-</th></tr></thead><tbody id="editorRows"></tbody></table>
+<button class="btn btn-green btn-small" onclick="addRow()">+ ADD ROW</button>
+<button class="btn btn-yellow btn-small" onclick="addRow(true)">+ COPY LAST ROW</button>
+<div class="totals"><table>
+<tr><td>Sub Total:</td><td id="edSub">AED 0.00</td></tr>
+<tr><td>VAT 5%:</td><td id="edVat" style="color:#b77900">AED 0.00</td></tr>
+<tr><td style="font-size:16px"><b>Grand Total:</b></td><td style="font-size:16px"><b id="edGrand">AED 0.00</b></td></tr>
+</table></div>
+<div class="row" style="margin-top:12px;justify-content:flex-end">
+<button class="btn btn-red" onclick="closeModal()">Cancel</button>
+<button class="btn btn-teal" onclick="exportInvoicePDF()">SAVE INVOICE PDF</button>
+<button class="btn btn-dark" onclick="saveInvoice()">SAVE INVOICE</button>
+</div>
+</div>
+</div>
+<script>
+let lastCloudUpdate = 0;
+function cloudAvailable(){ return !!db; }
+function pushToCloud(){
+  if(!cloudAvailable()) return;
+  try{
+    db.ref('yadgar/users').set(users);
+    db.ref('yadgar/months').set(monthList);
+    db.ref('yadgar/curMonth').set(curMonth);
+    db.ref('yadgar/sites').set(siteList);
+    monthList.forEach(m=>{ db.ref('yadgar/data/'+m.replace(/\s/g,'_')).set(loadMonthData(m)); });
+    db.ref('yadgar/data/'+curMonth.replace(/\s/g,'_')).set(data);
+  }catch(e){ console.log(e); }
+}
+function pullFromCloud(snapshot){
+  if(!snapshot) return;
+  let val = snapshot.val(); if(!val) return;
+  if(Date.now() - lastCloudUpdate < 800) return;
+  try{
+    if(val.users && Array.isArray(val.users) && JSON.stringify(val.users)!==JSON.stringify(users)){ users = val.users; localStorage.setItem('yadgarUsers', JSON.stringify(users)); checkSetup(); }
+    if(val.months && Array.isArray(val.months)){ monthList = val.months; localStorage.setItem('yadgarMonths', JSON.stringify(monthList)); }
+    if(val.curMonth && val.curMonth!==curMonth){ curMonth = val.curMonth; localStorage.setItem('yadgarCurMonth', curMonth); }
+    if(val.sites && Array.isArray(val.sites)){ siteList = val.sites; localStorage.setItem('yadgarSites', JSON.stringify(siteList)); }
+    if(val.data){ Object.keys(val.data).forEach(k=>{ let m = k.replace(/_/g,' '); let arr = val.data[k] || []; if(JSON.stringify(arr)!==JSON.stringify(loadMonthData(m))){ saveMonthData(m, arr); if(m===curMonth) data = arr; } }); }
+    renderLoginUserList(); if(currentUser){ applyPermissions(); renderAll(); }
+    let ls=document.getElementById('lastSync'); if(ls) ls.innerText="Last Sync: "+new Date().toLocaleTimeString();
+  }catch(e){ console.log(e); }
+}
+function startCloudListeners(){
+  if(!cloudAvailable()) return;
+  db.ref('yadgar').on('value', (snap)=>{ pullFromCloud(snap); });
+  db.ref('online').on('value', (snap)=>{ onlineUsers = snap.val() || {}; renderLoginUserList(); });
+}
+let users = JSON.parse(localStorage.getItem('yadgarUsers')||'[]');
+let currentUser = JSON.parse(sessionStorage.getItem('yadgarCurrentUser')||'null');
+let onlineUsers = {};
+function checkSetup(){ let box=document.getElementById('setupBox'); if(!box) return; box.style.display = users.length===0 ? 'block' : 'none'; }
+function createFirstAdmin(){
+  let u=document.getElementById('setupUser').value.trim().toUpperCase();
+  let p=document.getElementById('setupPass').value.trim();
+  let m=document.getElementById('setupMobile').value.trim();
+  if(!u||!p||!m){ alert("Enter Username, Password and Mobile"); return; }
+  if(p.length<4){ alert("Password must be at least 4 characters"); return; }
+  users=[{user:u, pass:p, role:"ADMIN", mobile:m}];
+  localStorage.setItem('yadgarUsers', JSON.stringify(users));
+  lastCloudUpdate=Date.now(); pushToCloud(); checkSetup();
+  alert("Admin Created! Now login.");
+  document.getElementById('loginUser').value=u;
+}
+function markOnline(username){ if(cloudAvailable()){ db.ref('online/' + username).set({ user: username, time: Date.now(), role: currentUser ? currentUser.role : '' }); db.ref('online/' + username).onDisconnect().remove(); } else { onlineUsers[username]={user:username, time:Date.now()}; } }
+function markOffline(username){ if(cloudAvailable()){ db.ref('online/' + username).remove(); } else { delete onlineUsers[username]; } }
+function isOnline(username){ if(!onlineUsers[username]) return false; return (Date.now()-onlineUsers[username].time) < 5*60*1000; }
+function renderLoginUserList(){
+  let el=document.getElementById('loginUserList'); if(!el) return;
+  let h="";
+  users.forEach(u=>{
+    let on=isOnline(u.user);
+    let badge = u.role==="ADMIN" ? '<span class="badge-admin">ADMIN - Protected</span>' : u.role==="EDITOR" ? '<span class="badge-editor">EDITOR</span>' : '<span class="badge-viewer">VIEWER</span>';
+    h+=`<div class="online-row"><span><b>${u.user}</b> ${badge}</span><span class="${on?'dot-online':'dot-offline'}">${on?'ONLINE':'OFFLINE'}</span></div>`;
+  });
+  el.innerHTML=h || "No users yet - Create Admin above";
+  let top=document.getElementById('onlineUsersTop'); if(top){ let onList=users.filter(u=>isOnline(u.user)).map(u=>u.user+" ("+u.role+")"); top.innerText = onList.length? onList.join(" , ") : "No user online"; }
+}
+function isAdmin(){ return currentUser && currentUser.role==="ADMIN"; }
+function isEditor(){ return currentUser && (currentUser.role==="ADMIN" || currentUser.role==="EDITOR"); }
+function canEdit(){ return isEditor(); }
+function applyPermissions(){
+  if(!currentUser) return;
+  document.getElementById('currentUserLabel').innerText = currentUser.user;
+  document.getElementById('currentRoleLabel').innerText = currentUser.role;
+  document.getElementById('currentUserLabel2').innerText = currentUser.user;
+  document.getElementById('currentRoleLabel2').innerText = currentUser.role;
+  document.getElementById('viewerNote').style.display = canEdit() ? 'none' : 'block';
+  document.getElementById('viewOnlyLabel').style.display = canEdit() ? 'none' : 'inline';
+  document.querySelectorAll('.admin-only').forEach(el=>{ el.style.display = isAdmin() ? '' : 'none'; });
+  document.querySelectorAll('.admin-editor-only').forEach(el=>{ el.style.display = canEdit() ? '' : 'none'; });
+}
+function doLogin(){
+  if(users.length===0){ alert("First create Admin account above"); return; }
+  let u = document.getElementById('loginUser').value.trim().toUpperCase();
+  let p = document.getElementById('loginPass').value.trim();
+  let found = users.find(x=>x.user===u && x.pass===p);
+  if(!found){ document.getElementById('loginError').style.display='block'; return; }
+  currentUser = found; sessionStorage.setItem('yadgarCurrentUser', JSON.stringify(found)); markOnline(found.user);
+  document.getElementById('loginError').style.display='none';
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appContent').style.display='block';
+  applyPermissions(); renderAll(); renderLoginUserList();
+  alert("Welcome "+found.user+" - "+found.role);
+}
+function doLogout(){
+  if(!confirm("Logout?")) return;
+  if(currentUser) markOffline(currentUser.user);
+  sessionStorage.removeItem('yadgarCurrentUser'); currentUser = null;
+  document.getElementById('appContent').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginUser').value=''; document.getElementById('loginPass').value='';
+  renderLoginUserList();
+}
+let topUserHidden = false;
+function toggleTopUser(){ topUserHidden = !topUserHidden; let area = document.getElementById('topUserArea'); let btn = document.getElementById('toggleUserBtn'); if(topUserHidden){ area.style.display = 'none'; btn.innerText = 'SHOW USER'; btn.style.background = '#ffcc00'; } else { area.style.display = 'flex'; btn.innerText = 'HIDE USER'; btn.style.background = '#fff'; } }
+let forgotOTP="", forgotUser="";
+function openForgotModal(){ document.getElementById('forgotStep1').style.display='block'; document.getElementById('forgotStep2').style.display='none'; document.getElementById('forgotModal').classList.add('open'); }
+function closeForgotModal(){ document.getElementById('forgotModal').classList.remove('open'); }
+function sendOTP(){
+  let u=document.getElementById('fpUser').value.trim().toUpperCase();
+  let mob=document.getElementById('fpMobile').value.trim().replace(/[\s-]/g,'');
+  let err=document.getElementById('fpError1'); err.style.display='none';
+  if(!u||!mob){ err.innerText="Enter Username and Mobile"; err.style.display='block'; return; }
+  let found=users.find(x=>x.user===u);
+  if(!found){ err.innerText="Username not found"; err.style.display='block'; return; }
+  let savedMob=(found.mobile||"").replace(/[\s-]/g,'');
+  if(savedMob && savedMob!==mob && !mob.endsWith(savedMob.slice(-7)) && !savedMob.endsWith(mob.slice(-7))){ err.innerText="Mobile Number does not match. Contact Admin."; err.style.display='block'; return; }
+  forgotOTP=String(Math.floor(100000+Math.random()*900000)); forgotUser=u;
+  document.getElementById('forgotStep1').style.display='none'; document.getElementById('forgotStep2').style.display='block';
+  let demo=document.getElementById('fpDemoOTP'); demo.style.display='block';
+  demo.innerHTML="<b>DEMO OTP:</b><br><span style='font-size:18px;letter-spacing:3px'><b>"+forgotOTP+"</b></span><br>OTP sent to "+mob;
+  alert("OTP Sent to "+mob+"\nDEMO OTP: "+forgotOTP);
+}
+function verifyOTPAndReset(){
+  let otp=document.getElementById('fpOTP').value.trim(); let p1=document.getElementById('fpNewPass').value.trim(); let p2=document.getElementById('fpNewPass2').value.trim();
+  let err=document.getElementById('fpError2'); err.style.display='none';
+  if(otp!==forgotOTP){ err.innerText="Wrong OTP"; err.style.display='block'; return; }
+  if(!p1||p1.length<4){ err.innerText="Password must be at least 4 characters"; err.style.display='block'; return; }
+  if(p1!==p2){ err.innerText="Passwords do not match"; err.style.display='block'; return; }
+  let idx=users.findIndex(x=>x.user===forgotUser); users[idx].pass=p1; localStorage.setItem('yadgarUsers', JSON.stringify(users)); lastCloudUpdate=Date.now(); pushToCloud(); forgotOTP=""; forgotUser=""; closeForgotModal(); alert("Password Reset Successful! Synced Everywhere."); document.getElementById('loginUser').value=users[idx].user;
+}
+function openUserModal(){ if(!isAdmin()){ alert("Only ADMIN can open ADMIN PANEL"); return; } renderUserTable(); document.getElementById('userModal').classList.add('open'); }
+function closeUserModal(){ document.getElementById('userModal').classList.remove('open'); }
+function renderUserTable(){
+  let h=""; users.forEach((u,i)=>{
+    let badge = u.role==="ADMIN" ? '<span class="badge-admin">ADMIN - Protected</span>' : u.role==="EDITOR" ? '<span class="badge-editor">EDITOR</span>' : '<span class="badge-viewer">VIEWER</span>';
+    let delBtn = u.role==="ADMIN" ? '<span style="font-size:11px;color:#e53935;font-weight:bold">ADMIN - Cannot Delete</span>' : `<button class="btn btn-red btn-small" onclick="deleteUser(${i})">DEL USER</button>`;
+    let status = isOnline(u.user) ? '<span class="dot-online">ONLINE</span>' : '<span class="dot-offline">OFFLINE</span>';
+    h+=`<tr><td><b>${u.user}</b></td><td>${u.mobile||'-'}</td><td>${badge}</td><td>${status}</td><td>${delBtn}</td></tr>`;
+  });
+  document.getElementById('userTable').innerHTML=h;
+}
+function addUser(){
+  if(!isAdmin()){ alert("Only ADMIN can ADD USER"); return; }
+  let name=document.getElementById('newUserName').value.trim().toUpperCase(); let pass=document.getElementById('newUserPass').value.trim(); let mobile=document.getElementById('newUserMobile').value.trim(); let role=document.getElementById('newUserRole').value;
+  if(!name||!pass){ alert("Enter Username and Password"); return; }
+  if(!mobile){ alert("Mobile Number is required"); return; }
+  if(users.find(x=>x.user===name)){ alert("User already exists"); return; }
+  users.push({user:name, pass:pass, role:role, mobile:mobile}); localStorage.setItem('yadgarUsers', JSON.stringify(users));
+  document.getElementById('newUserName').value=''; document.getElementById('newUserPass').value=''; document.getElementById('newUserMobile').value='';
+  lastCloudUpdate=Date.now(); pushToCloud(); renderUserTable(); renderLoginUserList(); alert("User Created by ADMIN: "+name+" - Synced Everywhere");
+}
+function deleteUser(i){
+  if(!isAdmin()){ alert("Only ADMIN can DELETE USER"); return; }
+  if(users[i].role==="ADMIN"){ alert("ADMIN cannot be deleted!"); return; }
+  if(!confirm("Delete user "+users[i].user+"?")) return;
+  markOffline(users[i].user); users.splice(i,1); localStorage.setItem('yadgarUsers', JSON.stringify(users)); lastCloudUpdate=Date.now(); pushToCloud(); renderUserTable(); renderLoginUserList(); alert("User Deleted - Synced Everywhere");
+}
+function num(v){ if(v===null||v===undefined||v==="") return 0; if(typeof v==='number') return v; let s=String(v).trim(); if(s==="") return 0; let up=s.toUpperCase(); if(up.startsWith("=")||up.includes("PENDING")||up==="N/A"||up==="-"||up==="--") return 0; s=s.replace(/,/g,'').replace(/AED/gi,'').trim(); let n=parseFloat(s); return isNaN(n)?0:n; }
+function isPendingCell(v){ if(v===null||v===undefined) return false; return String(v).toUpperCase().includes("PENDING"); }
+function findCols(headerRow){ let map={inv:0,vehNo:1,vehType:2,trips:3,hrs:4,ot:5,totalHrs:6,lpo:7,price:8,amt:9,vat:10,site:11}; (headerRow||[]).forEach((cell,idx)=>{ let h=String(cell||"").toUpperCase().trim().replace(/\s+/g,' '); if(h==="INVOICE"||h.includes("INV")) map.inv=idx; else if(h.includes("VEH NO")||h==="VEH"||h.includes("VEHICLE NO")) map.vehNo=idx; else if(h.includes("VEHICLE TYPE")||h.includes("DESCRIPTION")||h.includes("VEHICLE")) map.vehType=idx; else if(h==="TRIPS"||h.includes("TRIP")) map.trips=idx; else if(h==="HOURS"||h==="HOUR") map.hrs=idx; else if(h==="OT"||h.includes("OVERTIME")) map.ot=idx; else if(h.includes("TOTAL HRS")||h.includes("TOTAL HOURS")) map.totalHrs=idx; else if(h.includes("LPO")) map.lpo=idx; else if(h==="PRICE") map.price=idx; else if(h==="AMOUNT"||h.includes("AMOUNT")) map.amt=idx; else if(h.includes("VAT")) map.vat=idx; else if(h==="SITE"||h.includes("SITE")) map.site=idx; }); if(map.amt===map.vat) map.vat=map.amt+1; return map; }
+function calcRow(r){ let trips=num(r.trips),hrs=num(r.hrs),ot=num(r.ot); let totalHrs=trips+hrs+ot; if(r.totalHrsRaw!==undefined&&num(r.totalHrsRaw)>0) totalHrs=num(r.totalHrsRaw); let fileAmt=num(r.amt),filePrice=num(r.price),fileLpo=num(r.lpo); let isTripOnly=trips>0&&hrs===0&&ot===0; let price=0,amt=0,lpo=0; if(fileAmt>0){ amt=fileAmt; price=totalHrs>0?amt/totalHrs:filePrice; lpo=fileLpo>0?fileLpo:(isTripOnly?price:price*260); } else if(filePrice>0){ price=filePrice; amt=totalHrs*price; lpo=fileLpo>0?fileLpo:(isTripOnly?price:price*260); } else if(fileLpo>0){ lpo=fileLpo; price=isTripOnly?lpo:lpo/260; amt=totalHrs*price; } return {trips,hrs,ot,totalHrs,price,amt,vat:amt*0.05,lpo}; }
+function fixAllVat(){ if(!canEdit()){ alert("No Edit Permission"); return; } data.forEach(d=>{ if(Number(d.amt)>0){ d.vat=Number(d.amt)*0.05; let c=calcRow(d); d.totalHrs=c.totalHrs; if(c.totalHrs>0) d.price=Number(d.amt)/c.totalHrs; } else { let c=calcRow(d); d.totalHrs=c.totalHrs; d.price=c.price; d.amt=c.amt; d.vat=c.vat; d.lpo=c.lpo; } }); save(); renderAll(); alert("VAT Fixed!"); }
+let monthList=JSON.parse(localStorage.getItem('yadgarMonths')||'["OCT 2026"]');
+let curMonth=localStorage.getItem('yadgarCurMonth')||"OCT 2026";
+if(!monthList.includes(curMonth)) monthList.push(curMonth);
+function monthKey(m){ return 'yadgarData_'+m.replace(/\s/g,'_'); }
+function loadMonthData(m){ try{ return JSON.parse(localStorage.getItem(monthKey(m))||'[]'); }catch(e){ return []; } }
+function saveMonthData(m,arr){ localStorage.setItem(monthKey(m),JSON.stringify(arr)); }
+function saveMonths(){ localStorage.setItem('yadgarMonths',JSON.stringify(monthList)); localStorage.setItem('yadgarCurMonth',curMonth); }
+function logImport(msg){ let el=document.getElementById('importLog'); el.style.display='block'; el.innerText=msg; }
+function clearCurrentMonth(){ if(!canEdit()){ alert("No Edit Permission"); return; } if(!confirm("Clear all data for "+curMonth+"? This will clear everywhere.")) return; data=[]; saveMonthData(curMonth,[]); lastCloudUpdate=Date.now(); pushToCloud(); renderAll(); show('add'); alert(curMonth+" cleared everywhere."); }
+let data=loadMonthData(curMonth);
+let siteList=JSON.parse(localStorage.getItem('yadgarSites')||'["A-101","A-104","A-105","A-106","A-107","A-108","A-109"]');
+function saveSites(){ localStorage.setItem('yadgarSites',JSON.stringify(siteList)); }
+function isBadSite(s){ if(!s) return true; let u=String(s).toUpperCase().trim(); if(u===""||u==="VAT 5%"||u==="VAT"||u==="TOTAL"||u==="GRAND TOTAL"||u==="TOTAL AMOUNT"||u==="INVOICES:"||u==="INVOICES") return true; if(!isNaN(Number(s))) return true; if(u.includes("VAT")||u.includes("TOTAL")||u.includes("GRAND")) return true; return false; }
+function getAllSites(){ let cleaned=data.filter(d=>!isBadSite(d.site)); if(cleaned.length!==data.length){ data=cleaned; save(); } let f=[...new Set(data.map(d=>d.site))].filter(s=>!isBadSite(s)); let a=[...siteList].filter(s=>!isBadSite(s)); f.forEach(s=>{ if(s&&!a.includes(s)) a.push(s); }); siteList=a; saveSites(); return a.sort(); }
+function refreshSiteSelects(keepValue){ let editor=document.getElementById('eSite'); let curEditor=keepValue||editor.value; editor.innerHTML=getAllSites().map(s=>`<option value="${s}">${s}</option>`).join(''); if(curEditor&&getAllSites().includes(curEditor)) editor.value=curEditor; else if(getAllSites().length) editor.value=getAllSites()[0]; let filter=document.getElementById('filterSite'); let curFilter=filter.value; filter.innerHTML=`<option value="All">Site Wise</option>`+getAllSites().map(s=>`<option value="${s}">${s}</option>`).join(''); if(curFilter&&(curFilter==="All"||getAllSites().includes(curFilter))) filter.value=curFilter; let chips=getAllSites().map(s=>`<span class="site-chip">${s}</span>`).join(''); let c1=document.getElementById('siteChips'); if(c1) c1.innerHTML=chips; let c2=document.getElementById('siteChips2'); if(c2) c2.innerHTML=chips; }
+function refreshMonthSelect(){ let sel=document.getElementById('monthSelect'); sel.innerHTML=monthList.map(m=>`<option value="${m}">${m}</option>`).join(''); sel.value=curMonth; document.getElementById('topMonth').innerText=curMonth; document.querySelectorAll('.cardMonth').forEach(el=>el.innerText=curMonth); let info=document.getElementById('monthInfo'); if(info) info.innerText="Current: "+curMonth+" | Total Months: "+monthList.length; let all=document.getElementById('allMonths'); if(all) all.innerHTML=monthList.map(m=>`<span class="month-chip ${m===curMonth?'active':''}" onclick="switchMonth('${m}')">${m} (${loadMonthData(m).length})</span>`).join(''); let mt=document.getElementById('monthTable'); if(mt){ let h=""; monthList.forEach(m=>{ let d=loadMonthData(m); let amt=d.reduce((a,b)=>a+Number(b.amt),0); let vat=amt*0.05; let hrs=d.reduce((a,b)=>a+Number(b.totalHrs),0); let tr=d.reduce((a,b)=>a+Number(b.trips),0); let delBtn = canEdit() ? `<button class="btn btn-red btn-small" onclick="deleteMonth('${m}')">DEL</button>` : ''; h+=`<tr><td><b>${m}</b> ${m===curMonth?'(Current)':''}</td><td>${d.length}</td><td>${hrs.toLocaleString()}</td><td>${tr}</td><td>${fmt(amt)}</td><td>${fmt(vat)}</td><td><b>${fmt(amt+vat)}</b></td><td><button class="btn btn-dark btn-small" onclick="switchMonth('${m}')">OPEN</button> ${delBtn}</td></tr>`; }); mt.innerHTML=h; } }
+function switchMonth(m){ curMonth=m; saveMonths(); data=loadMonthData(curMonth); data.forEach(d=>{ d.vat=(Number(d.amt)||0)*0.05; }); saveMonthData(curMonth,data); lastCloudUpdate=Date.now(); pushToCloud(); refreshMonthSelect(); refreshSiteSelects(); renderAll(); show('dash'); }
+function addNewMonthPrompt(){ if(!canEdit()){ alert("No Edit Permission"); return; } let name=prompt("Enter NEW MONTH:\nExample: NOV 2026, DEC 2026"); if(!name) return; name=name.trim().toUpperCase().replace(/-/g,' ').replace(/\s+/g,' ').trim(); let map={JANUARY:"JAN",FEBRUARY:"FEB",MARCH:"MAR",APRIL:"APR",MAY:"MAY",JUNE:"JUN",JULY:"JUL",AUGUST:"AUG",SEPTEMBER:"SEP",OCTOBER:"OCT",NOVEMBER:"NOV",DECEMBER:"DEC"}; let parts=name.split(' '); if(parts[0]&&map[parts[0]]) parts[0]=map[parts[0]]; name=parts.join(' '); if(monthList.includes(name)){ switchMonth(name); return; } monthList.push(name); saveMonths(); saveMonthData(name,[]); lastCloudUpdate=Date.now(); pushToCloud(); switchMonth(name); alert("NEW MONTH: "+name+" - Synced Everywhere"); }
+function deleteMonth(m){ if(!canEdit()){ alert("No Edit Permission"); return; } if(monthList.length<=1){ alert("Cannot delete the only month"); return; } if(!confirm("Delete "+m+"?")) return; localStorage.removeItem(monthKey(m)); if(cloudAvailable()) db.ref('yadgar/data/'+m.replace(/\s/g,'_')).remove(); monthList=monthList.filter(x=>x!==m); if(curMonth===m) curMonth=monthList[0]; saveMonths(); lastCloudUpdate=Date.now(); pushToCloud(); switchMonth(curMonth); }
+function guessMonthFromFilename(fname){ let f=fname.toUpperCase(); let months={JAN:"JAN",FEB:"FEB",MAR:"MAR",APR:"APR",MAY:"MAY",JUN:"JUN",JUL:"JUL",AUG:"AUG",SEP:"SEP",SEPT:"SEP",OCT:"OCT",NOV:"NOV",DEC:"DEC"}; for(let k in months){ if(f.includes(k)){ let ym=f.match(/20\d\d|2\d/); let year=ym?(ym[0].length===2?"20"+ym[0]:ym[0]):"2026"; return months[k]+" "+year; }} return null; }
+function addNewSitePrompt(){ if(!canEdit()){ alert("No Edit Permission"); return; } let name=prompt("Enter NEW SITE name:"); if(!name) return; name=name.trim().toUpperCase(); if(!name) return; if(siteList.includes(name)){ refreshSiteSelects(name); return; } siteList.push(name); siteList.sort(); saveSites(); lastCloudUpdate=Date.now(); pushToCloud(); refreshSiteSelects(name); alert("NEW SITE: "+name); }
+function onFilterSiteChange(val){ renderAll(); }
+function deleteSite(site){ if(!canEdit()){ alert("No Edit Permission"); return; } if(!confirm("Delete "+site+"?")) return; siteList=siteList.filter(s=>s!==site); saveSites(); lastCloudUpdate=Date.now(); pushToCloud(); refreshSiteSelects(); renderAll(); }
+let editingIndex=-1; let curRows=[]; const DESC_LIMIT=80;
+function save(){ saveMonthData(curMonth,data); lastCloudUpdate=Date.now(); pushToCloud(); }
+function fmt(n){ return "AED "+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:3}); }
+function fmt2(n){ return Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:3}); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function autoGrow(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,120)+'px'; }
+function show(tab){ if(tab==='add' && !canEdit()){ alert("View Only"); show('dash'); return; } ['dash','add','all','site','month'].forEach(t=>{ document.getElementById('p-'+t).style.display=t===tab?'block':'none'; let btn=document.getElementById('t'+t.charAt(0).toUpperCase()+t.slice(1)); if(btn) btn.classList.toggle('active', t===tab); }); renderAll(); }
+function openNewInvoice(){ if(!canEdit()){ alert("No Edit Permission"); return; } editingIndex=-1; curRows=[{vehNo:"",vehType:"",trips:0,hrs:0,ot:0,totalHrs:0,lpo:0,price:0,amt:0,vat:0}]; document.getElementById('modalTitle').innerText="New Invoice - "+curMonth; document.getElementById('eInvNo').value=""; refreshSiteSelects(); let mMap={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"}; let parts=curMonth.split(' '); let mm=mMap[parts[0]]||"10"; let yy=parts[1]||"2026"; document.getElementById('eDate').value=yy+"-"+mm+"-15"; renderEditor(); document.getElementById('modal').classList.add('open'); }
+function openEditInvoice(i){ if(!canEdit()){ alert("View Only"); return; } editingIndex=i; let d=data[i]; curRows=[{vehNo:d.vehNo,vehType:d.vehType,trips:d.trips,hrs:d.hrs,ot:d.ot,totalHrs:d.totalHrs,lpo:d.lpo,price:d.price,amt:d.amt,vat:d.vat}]; document.getElementById('modalTitle').innerText="Edit Invoice - "+d.inv+" - "+curMonth; document.getElementById('eInvNo').value=d.inv; if(d.site&&!siteList.includes(d.site)){ siteList.push(d.site); siteList.sort(); saveSites(); } refreshSiteSelects(d.site); document.getElementById('eSite').value=d.site; document.getElementById('eDate').value=d.date||"2026-10-31"; renderEditor(); document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function addRow(copy=false){ if(copy&&curRows.length) curRows.push({...curRows[curRows.length-1]}); else curRows.push({vehNo:"",vehType:"",trips:0,hrs:0,ot:0,totalHrs:0,lpo:0,price:0,amt:0,vat:0}); renderEditor(); }
+function delRow(i){ if(curRows.length>1) curRows.splice(i,1); else curRows[0]={vehNo:"",vehType:"",trips:0,hrs:0,ot:0,totalHrs:0,lpo:0,price:0,amt:0,vat:0}; renderEditor(); }
+function onField(i,field,val){ let r=curRows[i]; if(field==='vehNo'||field==='vehType') r[field]=String(val).slice(0,field==='vehType'?DESC_LIMIT:30); else r[field]=Number(val)||0; if(field==='trips'||field==='hrs'||field==='ot'){ r.totalHrs=(Number(r.trips)||0)+(Number(r.hrs)||0)+(Number(r.ot)||0); if(Number(r.price)>0) r.amt=r.totalHrs*r.price; else if(Number(r.lpo)>0){ r.price=(Number(r.trips)>0&&Number(r.hrs)===0&&Number(r.ot)===0)?Number(r.lpo):Number(r.lpo)/260; r.amt=r.totalHrs*r.price; } } if(field==='lpo'){ if(Number(r.trips)>0&&Number(r.hrs)===0&&Number(r.ot)===0) r.price=Number(r.lpo); else r.price=Number(r.lpo)/260; r.amt=r.totalHrs*r.price; } if(field==='price'){ r.amt=r.totalHrs*r.price; if(!(Number(r.trips)>0&&Number(r.hrs)===0&&Number(r.ot)===0)) r.lpo=r.price*260; } if(field==='amt'){ if(r.totalHrs>0) r.price=r.amt/r.totalHrs; if(!(Number(r.trips)>0&&Number(r.hrs)===0&&Number(r.ot)===0)) r.lpo=r.price*260; } r.vat=r.amt*0.05; refreshEditor(); }
+function refreshEditor(){ let trs=document.querySelectorAll('#editorRows tr'); trs.forEach((tr,i)=>{ let r=curRows[i]; if(!r) return; let inputs=tr.querySelectorAll('input'); let ta=tr.querySelector('.edit-desc'); if(ta){ ta.value=r.vehType||""; autoGrow(ta); } if(document.activeElement!==inputs[1]) inputs[1].value=r.trips; if(document.activeElement!==inputs[2]) inputs[2].value=r.hrs; if(document.activeElement!==inputs[3]) inputs[3].value=r.ot; if(document.activeElement!==inputs[4]) inputs[4].value=r.totalHrs; if(document.activeElement!==inputs[5]) inputs[5].value=Number(r.lpo||0).toFixed(3); if(document.activeElement!==inputs[6]) inputs[6].value=Number(r.price||0).toFixed(3); if(document.activeElement!==inputs[7]) inputs[7].value=Number(r.amt||0).toFixed(3); if(document.activeElement!==inputs[8]) inputs[8].value=Number(r.vat||0).toFixed(3); }); updateTotals(); }
+function renderEditor(){ let html=""; curRows.forEach((r,i)=>{ html+=`<tr><td>${i+1}</td><td><input class="edit" value="${esc(r.vehNo)}" oninput="onField(${i},'vehNo',this.value)"></td><td><textarea class="edit-desc" maxlength="${DESC_LIMIT}" placeholder="e.g. drainage water 5000GL" oninput="onField(${i},'vehType',this.value); autoGrow(this)">${esc(r.vehType)}</textarea></td><td><input class="edit" type="number" value="${r.trips}" oninput="onField(${i},'trips',this.value)"></td><td><input class="edit" type="number" value="${r.hrs}" oninput="onField(${i},'hrs',this.value)"></td><td><input class="edit" type="number" value="${r.ot}" oninput="onField(${i},'ot',this.value)"></td><td><input class="edit" type="number" value="${r.totalHrs}" readonly style="background:#eee"></td><td><input class="edit" type="number" step="0.001" value="${Number(r.lpo||0).toFixed(3)}" oninput="onField(${i},'lpo',this.value)"></td><td><input class="edit" type="number" step="0.001" value="${Number(r.price||0).toFixed(3)}" oninput="onField(${i},'price',this.value)" style="background:#e8f5e9"></td><td><input class="edit" type="number" step="0.001" value="${Number(r.amt||0).toFixed(3)}" oninput="onField(${i},'amt',this.value)" style="background:#fff8e1;font-weight:bold"></td><td><input class="edit" type="number" value="${Number(r.vat||0).toFixed(3)}" readonly style="background:#fff8e1"></td><td><button class="btn btn-red btn-small" onclick="delRow(${i})">-</button></td></tr>`; }); document.getElementById('editorRows').innerHTML=html; updateTotals(); }
+function updateTotals(){ let sub=0; curRows.forEach(r=>{ sub+=Number(r.amt)||0; }); let vat=sub*0.05; let grand=sub+vat; document.getElementById('edSub').innerText=fmt(sub); document.getElementById('edVat').innerText=fmt(vat); document.getElementById('edGrand').innerText=fmt(grand); }
+function saveInvoice(){ if(!canEdit()){ alert("No Edit Permission"); return; } updateTotals(); let invNo=document.getElementById('eInvNo').value.trim()||"0001"; let site=document.getElementById('eSite').value; if(site&&!siteList.includes(site)){ siteList.push(site); siteList.sort(); saveSites(); } let date=document.getElementById('eDate').value; if(editingIndex>=0){ let d=data[editingIndex]; let r=curRows[0]; data[editingIndex]={...d,inv:invNo,site,date,vehNo:r.vehNo,vehType:String(r.vehType||"").slice(0,DESC_LIMIT),trips:Number(r.trips)||0,hrs:Number(r.hrs)||0,ot:Number(r.ot)||0,totalHrs:Number(r.totalHrs)||0,lpo:Number(r.lpo)||0,price:Number(r.price)||0,amt:Number(r.amt)||0,vat:Number(r.vat)||0}; } else { curRows.forEach((r,idx)=>{ data.push({inv:curRows.length>1?invNo+"-"+(idx+1):invNo,vehNo:r.vehNo,vehType:String(r.vehType||"").slice(0,DESC_LIMIT),trips:Number(r.trips)||0,hrs:Number(r.hrs)||0,ot:Number(r.ot)||0,totalHrs:Number(r.totalHrs)||0,lpo:Number(r.lpo)||0,price:Number(r.price)||0,amt:Number(r.amt)||0,vat:Number(r.vat)||0,site,date,status:document.getElementById('eStatus').value}); }); } data.sort((a,b)=>String(a.inv).localeCompare(String(b.inv))); save(); refreshSiteSelects(); renderAll(); closeModal(); show('all'); alert("Invoice Saved! Synced Everywhere."); }
+function delInv(i){ if(!canEdit()){ alert("No Edit Permission"); return; } if(confirm("Delete? This will delete everywhere.")){ data.splice(i,1); save(); renderAll(); } }
+function exportCSV(){ if(data.length===0){ alert("No data"); return; } let fileMonth=curMonth.replace(/\s/g,'_'); let rows=[["YADGAR GENERAL CONTRACTING & TRANSPORT L.L.C"],[],["MONTHLY DATA SHEET"],[],["INVOICE","VEH NO","VEHICLE TYPE","TRIPS","HOURS","OT","TOTAL HRS","LPO PRICE","PRICE","AMOUNT","VAT 5%","SITE"]]; let sites=[...new Set(data.map(d=>d.site))].sort(); sites.forEach(site=>{ rows.push(["","SITE: "+site]); data.filter(d=>d.site===site).forEach(d=>{ let c=calcRow(d); rows.push([d.inv,d.vehNo,d.vehType,c.trips,c.hrs,c.ot,c.totalHrs,c.lpo,c.price,c.amt,c.vat,d.site]); }); }); let tAmt=data.reduce((a,b)=>a+Number(b.amt),0); let tVat=tAmt*0.05; rows.push(["","","",""," TOTAL AMOUNT","","","","",tAmt,tVat,"VAT 5%"]); rows.push(["","","","","","","GRAND TOTAL","",tAmt+tVat]); let ws=XLSX.utils.aoa_to_sheet(rows); ws['!cols']=[{wch:12},{wch:16},{wch:40},{wch:10},{wch:13},{wch:6},{wch:14},{wch:14},{wch:11},{wch:20},{wch:15},{wch:13}]; let wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Sheet1"); XLSX.writeFile(wb,"YADGAR_MONTHLY_DATA_"+fileMonth+".xlsx"); }
+function exportInvoicePDF(){
+  if(!curRows||curRows.length===0){ alert("No invoice rows"); return; }
+  let invNo=document.getElementById('eInvNo').value.trim()||"0001"; let site=document.getElementById('eSite').value; let date=document.getElementById('eDate').value||"2026-10-31"; let status=document.getElementById('eStatus').value; let sub=0, rowsHtml="";
+  curRows.forEach((r,i)=>{ let c=calcRow(r); let amt=Number(r.amt)||c.amt; let vat=amt*0.05; sub+=amt; rowsHtml+=`<tr><td>${i+1}</td><td>${esc(r.vehNo)}</td><td style="text-align:left">${esc(r.vehType)}</td><td>${c.trips}</td><td>${c.hrs}</td><td>${c.ot}</td><td>${c.totalHrs}</td><td>${fmt2(c.lpo)}</td><td>${fmt2(c.price)}</td><td style="font-weight:bold">${fmt2(amt)}</td><td style="background:#fff8e1;font-weight:bold">${fmt2(vat)}</td></tr>`; });
+  let vatTot=sub*0.05; let grand=sub+vatTot; let win=window.open('','_blank');
+  win.document.write(`<html><head><title>INVOICE ${invNo}</title><style>@page{size:A4 portrait;margin:8mm 8mm 22mm 8mm} *{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;padding:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact} .header{text-align:center;background:#111;border:2px solid #ffcc00;border-bottom:4px solid #ffcc00;padding:10px 8px} .header h1{margin:0;font-size:17px;color:#ffcc00} .header h1 span{color:#fff} .header h2{margin:4px 0 0;font-size:12px;color:#fff;letter-spacing:4px} .info{display:flex;justify-content:space-between;margin:10px 0;font-size:10px;font-weight:bold;border:1px solid #111;padding:8px;background:#fff8e1} table{width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed} th{border:0.5px solid #000;background:#111;color:#ffcc00;padding:4px 2px} td{border:0.5px solid #000;padding:4px 2px;text-align:center} .tot{display:flex;justify-content:flex-end;margin-top:10px} .tot table{width:320px} .tot td{border:none;text-align:right;padding:3px} .grand{font-size:14px;font-weight:bold;background:#111;color:#ffcc00} .grand td{color:#ffcc00} .page-footer{position:fixed;bottom:0;left:0;right:0;padding:0 8px 8px;background:#fff} .sign-row{display:flex;gap:12px;margin-top:8px} .sign-box{flex:1;text-align:center;border:1px solid #111;padding:10px 6px 6px} .sign-box .line{border-bottom:1.5px solid #111;margin:22px 10px 6px} .sign-box .label{font-size:10px;font-weight:bold} .footer-bar{background:#111;color:#ffcc00;text-align:center;padding:7px 4px;margin-top:8px;font-size:9px;font-weight:bold;border-top:3px solid #ffcc00} .footer-bar span{color:#fff;font-weight:normal} @media print{.no-print{display:none}}</style></head><body><div class="header"><h1>YADGAR <span>GENERAL CONTRACTING & TRANSPORT L.L.C</span></h1><h2>INVOICE</h2></div><div class="info"><span>INVOICE NO: <b>${invNo}</b></span><span>MONTH: <b>${curMonth}</b></span><span>DATE: <b>${date}</b></span><span>SITE: <b>${site}</b></span><span>STATUS: <b>${status}</b></span></div><table><thead><tr><th>S/N</th><th>VEH NO</th><th>VEHICLE TYPE</th><th>TRIPS</th><th>HOURS</th><th>OT</th><th>TOTAL HRS</th><th>LPO PRICE</th><th>PRICE</th><th>AMOUNT</th><th>VAT 5%</th></tr></thead><tbody>${rowsHtml}</tbody></table><div class="tot"><table><tr><td>Sub Total:</td><td><b>${fmt2(sub)}</b></td></tr><tr><td>VAT 5%:</td><td><b>${fmt2(vatTot)}</b></td></tr><tr class="grand"><td>GRAND TOTAL:</td><td>${fmt2(grand)}</td></tr></table></div><div class="page-footer"><div class="sign-row"><div class="sign-box"><div class="line"></div><div class="label">PREPARED BY</div></div><div class="sign-box"><div class="line"></div><div class="label">CHECKED BY</div></div><div class="sign-box"><div class="line"></div><div class="label">AUTHORISED SIGNATURE</div></div></div><div class="footer-bar">YADGAR GENERAL CONTRACTING & TRANSPORT L.L.C <span>| INVOICE ${invNo} | ${curMonth} | SITE ${site}</span></div></div><p class="no-print" style="text-align:center"><button onclick="window.print()" style="padding:10px 20px;font-weight:bold;background:#ffcc00;border:none;border-radius:8px">PRINT / SAVE INVOICE PDF</button></p><script>window.onload=function(){window.print()}<\/script></body></html>`); win.document.close();
+}
+function exportPDF(){
+  if(data.length===0){ alert("No data"); return; }
+  let tAmt=data.reduce((a,b)=>a+Number(b.amt),0); let tVat=tAmt*0.05; let grand=tAmt+tVat; let totalHrs=data.reduce((a,b)=>a+Number(b.totalHrs),0); let totalTrips=data.reduce((a,b)=>a+Number(b.trips),0);
+  let mMap={JAN:"JANUARY",FEB:"FEBRUARY",MAR:"MARCH",APR:"APRIL",MAY:"MAY",JUN:"JUNE",JUL:"JULY",AUG:"AUGUST",SEP:"SEPTEMBER",OCT:"OCTOBER",NOV:"NOVEMBER",DEC:"DECEMBER"}; let parts=curMonth.split(' '); let monthLong=mMap[parts[0]]||parts[0]; let year=parts[1]||"2026"; let dateStr="30-"+monthLong+"-"+year;
+  let sites=[...new Set(data.map(d=>d.site))].sort(); let body=""; sites.forEach(site=>{ body+=`<tr class="site-row"><td colspan="12" style="text-align:left">SITE: ${site}</td></tr>`; data.filter(d=>d.site===site).forEach(d=>{ let c=calcRow(d); body+=`<tr><td>${d.inv}</td><td>${d.vehNo}</td><td style="text-align:left">${esc(d.vehType)}</td><td>${c.trips}</td><td>${c.hrs}</td><td>${c.ot}</td><td>${c.totalHrs}</td><td>${fmt2(c.lpo)}</td><td>${fmt2(c.price)}</td><td style="font-weight:bold">${fmt2(c.amt)}</td><td style="background:#fff8e1;font-weight:bold">${fmt2(c.vat)}</td><td>${d.site}</td></tr>`; }); });
+  let win=window.open('','_blank');
+  win.document.write(`<html><head><title>YADGAR - ${curMonth}</title><style>@page{size:A4 portrait;margin:4mm 4mm 22mm 4mm} *{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;padding:0;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact} .header{text-align:center;background:#111;border:2px solid #ffcc00;border-bottom:4px solid #ffcc00;padding:6px} .header h1{margin:0;font-size:13px;color:#ffcc00} .header h1 span{color:#fff} .header h2{margin:2px 0 0;font-size:10px;color:#fff;letter-spacing:3px} .top-row{display:flex;justify-content:space-between;font-size:7.5px;font-weight:bold;margin:3px 2px} table{width:100%;border-collapse:collapse;font-size:6.5px;table-layout:fixed} th{border:0.5px solid #000;background:#111;color:#ffcc00;padding:2px 1px} td{border:0.5px solid #000;padding:1.5px 1px;text-align:center} tr.site-row td{background:#ffcc00;font-weight:bold;text-align:left} tr.grand-row td{font-weight:bold;background:#111;color:#ffcc00} .page-footer{position:fixed;bottom:0;left:0;right:0;padding:0 4mm 4mm;background:#fff} .sign-row{display:flex;gap:8px;margin-top:8px} .sign-box{flex:1;text-align:center;border:1px solid #111;padding:8px 6px 6px} .sign-box .line{border-bottom:1.5px solid #111;margin:20px 10px 6px} .sign-box .label{font-size:9px;font-weight:bold} .footer-bar{background:#111;color:#ffcc00;text-align:center;padding:6px;font-size:8px;font-weight:bold;border-top:3px solid #ffcc00;margin-top:8px} @media print{.no-print{display:none}}</style></head><body><div class="header"><h1>YADGAR <span>GENERAL CONTRACTING & TRANSPORT L.L.C</span></h1><h2>MONTHLY DATA SHEET</h2></div><div class="top-row"><span>MONTH: ${monthLong} ${year}</span><span>DATE: ${dateStr}</span><span>Total: ${data.length} | Hrs: ${totalHrs} | Trips: ${totalTrips}</span></div><table><thead><tr><th>INVOICE</th><th>VEH NO</th><th>VEHICLE TYPE</th><th>TRIPS</th><th>HOURS</th><th>OT</th><th>TOTAL HRS</th><th>LPO PRICE</th><th>PRICE</th><th>AMOUNT</th><th>VAT 5%</th><th>SITE</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="9" style="text-align:right">TOTAL AMOUNT</td><td>${fmt2(tAmt)}</td><td>${fmt2(tVat)}</td><td>VAT 5%</td></tr><tr class="grand-row"><td colspan="9" style="text-align:right">GRAND TOTAL</td><td colspan="2">${fmt2(grand)}</td><td></td></tr></tfoot></table><div class="page-footer"><div class="sign-row"><div class="sign-box"><div class="line"></div><div class="label">PREPARED BY</div></div><div class="sign-box"><div class="line"></div><div class="label">CHECKED BY</div></div><div class="sign-box"><div class="line"></div><div class="label">AUTHORISED SIGNATURE</div></div></div><div class="footer-bar">YADGAR GENERAL CONTRACTING & TRANSPORT L.L.C <span>| MONTHLY DATA SHEET | ${monthLong} ${year}</span></div></div><p class="no-print" style="text-align:center"><button onclick="window.print()" style="padding:10px 20px;font-weight:bold;background:#ffcc00;border:none;border-radius:8px">PRINT / SAVE PDF</button></p><script>window.onload=function(){window.print()}<\/script></body></html>`); win.document.close();
+}
+function renderAll(){
+  refreshMonthSelect(); refreshSiteSelects(); if(currentUser) applyPermissions(); renderLoginUserList();
+  let totalAmt=data.reduce((a,b)=>a+Number(b.amt),0); let totalVat=totalAmt*0.05; let grand=totalAmt+totalVat; let totalHrs=data.reduce((a,b)=>a+Number(b.totalHrs),0); let totalTrips=data.reduce((a,b)=>a+Number(b.trips),0);
+  document.getElementById('cInv').innerText=data.length; document.getElementById('cAmt').innerText=fmt(totalAmt); document.getElementById('cVat').innerText=fmt(totalVat); document.getElementById('cGrand').innerText=fmt(grand);
+  document.getElementById('cHrs').innerText=totalHrs.toLocaleString()+" Hrs"; document.getElementById('cTrips').innerText="Hrs: "+totalHrs.toLocaleString()+" | Trips: "+totalTrips;
+  document.getElementById('cInv2').innerText=new Set(data.map(d=>d.site)).size+" Sites | "+curMonth;
+  document.getElementById('gAmt').innerText=fmt(totalAmt); document.getElementById('gVat').innerText=fmt(totalVat); document.getElementById('gGrand').innerText=fmt(totalVat+totalAmt);
+  let bySite={}; data.forEach(d=>{ if(!bySite[d.site]) bySite[d.site]={amt:0}; bySite[d.site].amt+=Number(d.amt); });
+  let max=Math.max(...Object.values(bySite).map(v=>v.amt),1); let barsHtml=""; Object.keys(bySite).sort().forEach(site=>{ let h=Math.max(20,Math.round(bySite[site].amt/max*200)); barsHtml+=`<div class="bar-wrap"><div class="bar" style="height:${h}px"><span>AED ${Math.round(bySite[site].amt/1000)}k</span></div><b>${site}</b></div>`; }); document.getElementById('bars').innerHTML=barsHtml || "<p>No data</p>";
+  let recentHtml=data.slice(-5).reverse().map(d=>{ let v=(Number(d.amt)||0)*0.05; let act = canEdit() ? `<button class="btn btn-dark btn-small" onclick="openEditInvoice(${data.indexOf(d)})">EDIT</button> <button class="btn btn-teal btn-small" onclick="openEditInvoice(${data.indexOf(d)});setTimeout(()=>exportInvoicePDF(),300)">PDF</button>` : `<span style="font-size:11px;color:#999">View Only</span>`; return `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:13px"><span>${d.site} - ${d.inv} - ${d.vehNo} - ${esc(d.vehType)}</span><span>${fmt(d.amt)} + VAT ${fmt(v)} = ${fmt(Number(d.amt)+v)} ${act}</span></div>`; }).join(''); document.getElementById('recent').innerHTML=recentHtml || "No data";
+  let s=(document.getElementById('searchAll')?.value||"").toLowerCase(); let f=document.getElementById('filterSite').value;
+  let filtered=data.filter(d=>(f==="All"||d.site===f) && (d.inv+" "+d.vehNo+" "+d.vehType+" "+d.site).toLowerCase().includes(s));
+  let html=""; let fAmt=0,fVat=0,fGrand=0; let fSites=[...new Set(filtered.map(d=>d.site))].sort();
+  fSites.forEach(site=>{ html+=`<tr class="site-row"><td></td><td colspan="12" style="text-align:left">SITE: ${site}</td></tr>`; filtered.filter(d=>d.site===site).forEach(d=>{ let c=calcRow(d); fAmt+=c.amt; fVat+=c.vat; fGrand+=c.amt+c.vat; let actCell = canEdit() ? `<td><button class="btn btn-dark btn-small" onclick="openEditInvoice(${data.indexOf(d)})">EDIT</button> <button class="btn btn-teal btn-small" onclick="openEditInvoice(${data.indexOf(d)});setTimeout(()=>exportInvoicePDF(),300)">PDF</button> <button class="btn btn-red btn-small" onclick="delInv(${data.indexOf(d)})">DEL</button></td>` : `<td style="color:#999;font-size:11px">View Only</td>`; html+=`<tr><td>${d.inv}</td><td>${d.vehNo}</td><td class="desc-cell"><span>${esc(d.vehType)}</span></td><td>${c.trips}</td><td>${c.hrs}</td><td>${c.ot}</td><td>${c.totalHrs}</td><td>${fmt2(c.lpo)}</td><td>${fmt2(c.price)}</td><td>${fmt2(c.amt)}</td><td class="vat">${fmt2(c.vat)}</td><td>${d.site}</td>${actCell}</tr>`; }); });
+  document.getElementById('tbodyAll').innerHTML=html||`<tr><td colspan="13">No Data for ${curMonth}</td></tr>`; document.getElementById('tAmt').innerText=fmt(fAmt); document.getElementById('tVat').innerText=fmt(fVat); document.getElementById('tGrand').innerText=fmt(fGrand);
+  let siteHtml=""; let tInv=0,tH=0,tT=0,tA=0,tV=0,tG=0; getAllSites().forEach(site=>{ let rows=data.filter(d=>d.site===site); let hrs=rows.reduce((a,b)=>a+Number(b.totalHrs),0); let tr=rows.reduce((a,b)=>a+Number(b.trips),0); let amt=rows.reduce((a,b)=>a+Number(b.amt),0); let v=amt*0.05,g=amt+v; tInv+=rows.length; tH+=hrs; tT+=tr; tA+=amt; tV+=v; tG+=g; let actCell = canEdit() ? `<td><button class="btn btn-red btn-small" onclick="deleteSite('${site}')">DEL SITE</button></td>` : `<td style="color:#999;font-size:11px">View Only</td>`; siteHtml+=`<tr><td class="left">${site}</td><td>${rows.length}</td><td>${hrs.toLocaleString()}</td><td>${tr}</td><td>${fmt(amt)}</td><td class="vat">${fmt(v)}</td><td><b>${fmt(g)}</b></td>${actCell}</tr>`; }); document.getElementById('tbodySite').innerHTML=siteHtml; document.getElementById('fInv').innerText=tInv; document.getElementById('fHrs').innerText=tH.toLocaleString(); document.getElementById('fTrips').innerText=tT; document.getElementById('fAmt').innerText=fmt(tA); document.getElementById('fVat').innerText=fmt(tV); document.getElementById('fGrand').innerText=fmt(tG);
+}
+document.getElementById('upFile').addEventListener('change', function(e){
+  if(!canEdit()){ alert("No Edit Permission"); e.target.value=""; return; }
+  let file=e.target.files[0]; if(!file){ e.target.value=""; return; } logImport("Reading file: "+file.name); show('add');
+  let guessed=guessMonthFromFilename(file.name); let targetMonth=curMonth;
+  if(guessed && guessed!==curMonth){ if(confirm("File: "+file.name+"\nThis looks like "+guessed+".\nOK = Import to "+guessed+"\nCancel = Import to "+curMonth)){ targetMonth=guessed; if(!monthList.includes(targetMonth)){ monthList.push(targetMonth); saveMonths(); } } }
+  readUploadFile(file, targetMonth); e.target.value="";
+});
+function readUploadFile(file, targetMonth){
+  let reader=new FileReader();
+  reader.onload=function(){
+    let nd=[]; let debugRows=[]; let colMap=null; let skipped=[]; let contCount=0;
+    try{
+      if(file.name.toLowerCase().endsWith('.csv')){
+        let lines=reader.result.split('\n'); debugRows=lines.slice(0,8); let header=lines[0].split(','); colMap=findCols(header); let prevInv="", prevVeh="";
+        lines.slice(1).forEach((line,li)=>{ if(!line.trim()) return; let c=line.split(','); let up=line.toUpperCase(); if(up.includes("TOTAL AMOUNT")||up.includes("GRAND TOTAL")||up.includes("INVOICES:")){ skipped.push("Line "+(li+2)+": FOOTER"); return; } let first=String(c[colMap.inv]||"").trim(); if(first) prevInv=first; else if(prevInv){ first=prevInv; contCount++; } let vehNo=String(c[colMap.vehNo]||"").trim(); if(vehNo) prevVeh=vehNo; else vehNo=prevVeh; let fileAmt=num(c[colMap.amt]); if(fileAmt>0){ let calc=calcRow({trips:num(c[colMap.trips]),hrs:num(c[colMap.hrs]),ot:num(c[colMap.ot]),lpo:num(c[colMap.lpo]),amt:fileAmt,price:num(c[colMap.price])}); nd.push({inv:first||("ROW-"+(li+1)),vehNo,vehType:String(c[colMap.vehType]||"").trim().slice(0,DESC_LIMIT),trips:calc.trips,hrs:calc.hrs,ot:calc.ot,totalHrs:calc.totalHrs,lpo:calc.lpo,price:calc.price,amt:calc.amt,vat:calc.vat,site:String(c[colMap.site]||"A-101").trim(),status:"Pending",date:"2026-10-31"}); } });
+      } else {
+        let wb=XLSX.read(reader.result,{type:'array'}); let ws=wb.Sheets[wb.SheetNames[0]]; let rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:true}); debugRows=rows.slice(0,10).map(r=>r.join(" | ")); let headerIdx=-1; for(let i=0;i<Math.min(rows.length,15);i++){ let r=rows[i]||[]; let joined=r.join(" ").toUpperCase(); if(joined.includes("INVOICE")&&joined.includes("AMOUNT")){ headerIdx=i; break; } } if(headerIdx===-1) headerIdx=4; colMap=findCols(rows[headerIdx]||[]); let curSite="A-101"; let prevInv="",prevVeh="",prevSite="A-101";
+        for(let idx=headerIdx+1; idx<rows.length; idx++){ let c=rows[idx]; if(!c) continue; let rowStr=c.join(" ").trim(); if(rowStr===""){ skipped.push("Row "+(idx+1)+": Empty"); continue; } let joinedUpper=c.join(" ").toUpperCase(); if(joinedUpper.includes("TOTAL AMOUNT")||joinedUpper.includes("GRAND TOTAL")||joinedUpper.includes("INVOICES:")||(joinedUpper.includes("TOTAL")&&joinedUpper.includes("AMOUNT"))){ skipped.push("Row "+(idx+1)+": FOOTER"); continue; } if(joinedUpper.includes("SITE:")){ let m=joinedUpper.match(/SITE:\s*([A-Z0-9\-]+)/); if(m){ curSite=m[1].trim(); prevSite=curSite; } let amtCheck=num(c[colMap.amt]); let hasAmt=amtCheck>0||(typeof c[colMap.amt]==='string'&&String(c[colMap.amt]).startsWith("=")); if(!hasAmt&&!isPendingCell(c[colMap.price])) continue; } let rawTrips=c[colMap.trips],rawHrs=c[colMap.hrs],rawOt=c[colMap.ot],rawTotal=c[colMap.totalHrs],rawLpo=c[colMap.lpo],rawPrice=c[colMap.price],rawAmt=c[colMap.amt]; let trips=num(rawTrips),hrs=num(rawHrs),ot=num(rawOt); let totalHrs=trips+hrs+ot; if(typeof rawTotal==='string'&&rawTotal.startsWith("=")) totalHrs=trips+hrs+ot; else if(num(rawTotal)>0) totalHrs=num(rawTotal); let price=0; if(typeof rawPrice==='string'&&rawPrice.startsWith("=")){ let f=rawPrice.slice(1).replace(/\s/g,''); if(f.includes("/")){ let p=f.split("/"); price=num(p[0])/(num(p[1])||1); } else price=num(rawPrice); } else price=num(rawPrice); let lpo=num(rawLpo); let fileAmt=0; if(typeof rawAmt==='string'&&rawAmt.startsWith("=")){ fileAmt=totalHrs*price; } else fileAmt=num(rawAmt); if(price===0&&lpo>0){ price=(trips>0&&hrs===0&&ot===0)?lpo:lpo/260; if(fileAmt===0) fileAmt=totalHrs*price; } if(price===0&&fileAmt>0&&totalHrs>0) price=fileAmt/totalHrs; let isPending=isPendingCell(rawPrice)||isPendingCell(rawLpo)||isPendingCell(rawAmt); let invRaw=String(c[colMap.inv]??"").trim(); let vehNoRaw=String(c[colMap.vehNo]??"").trim(); let vehTypeRaw=String(c[colMap.vehType]??"").trim(); let isContinuation=(invRaw===""&&vehTypeRaw!==""&&(trips>0||hrs>0||ot>0||fileAmt>0)); let invStr=invRaw; if(isContinuation){ invStr=prevInv; contCount++; if(vehNoRaw==="") vehNoRaw=prevVeh; } else if(invRaw!==""){ prevInv=invRaw; if(vehNoRaw!=="") prevVeh=vehNoRaw; } let site=String(c[colMap.site]||"").trim(); if(site===""||site.toUpperCase().includes("SITE")) site=curSite; else prevSite=site; if(site==="") site=prevSite; if(invStr===""&&vehTypeRaw===""&&fileAmt===0&&trips===0&&hrs===0&&ot===0&&!isPending){ skipped.push("Row "+(idx+1)+": Empty"); continue; } if(fileAmt===0&&!isPending&&trips===0&&hrs===0&&ot===0){ skipped.push("Row "+(idx+1)+": SUB-HEADER"); continue; } let calc=calcRow({trips,hrs,ot,totalHrsRaw:totalHrs,lpo,amt:fileAmt,price}); calc.price=price; if(/^\d+$/.test(invStr)&&invStr.length<4) invStr=invStr.padStart(4,'0'); if(invStr==="") invStr="NO-INV-"+(idx+1); let vType=vehTypeRaw; if(isPending&&!vType.toUpperCase().includes("PENDING")) vType=vType+" (PRICE PENDING)"; nd.push({inv:invStr,vehNo:vehNoRaw,vehType:vType.slice(0,DESC_LIMIT),trips:calc.trips,hrs:calc.hrs,ot:calc.ot,totalHrs:calc.totalHrs,lpo:calc.lpo,price:calc.price,amt:calc.amt,vat:calc.vat,site,status:"Pending",date:"2026-10-31"}); }
+      }
+    }catch(err){ logImport("ERROR: "+err.message); alert("Error: "+err.message); return; }
+    if(nd.length>0){
+      let existing=loadMonthData(targetMonth); let mode='replace'; if(existing.length>0){ if(!confirm(targetMonth+" already has "+existing.length+" records.\nOK = REPLACE\nCancel = ADD")) mode='add'; }
+      let finalData=(mode==='add')?[...existing,...nd]:nd; saveMonthData(targetMonth,finalData); nd.forEach(d=>{ if(d.site&&!siteList.includes(d.site)) siteList.push(d.site); }); siteList.sort(); saveSites(); curMonth=targetMonth; saveMonths(); data=finalData; lastCloudUpdate=Date.now(); pushToCloud(); refreshMonthSelect(); refreshSiteSelects(); renderAll(); show('all');
+      let tAmt=finalData.reduce((a,b)=>a+Number(b.amt),0); let tVat=tAmt*0.05; logImport("SUCCESS!\nImported: "+nd.length+" rows\nAmount: "+fmt(tAmt)+"\nVAT: "+fmt(tVat)); alert(nd.length+" Imported! Synced Everywhere");
+    } else { logImport("0 INVOICES FOUND!\n"+debugRows.join("\n")); alert("0 invoices found! Check LOG."); show('add'); }
+  };
+  reader.onerror=function(){ logImport("File read failed"); };
+  if(file.name.toLowerCase().endsWith('.csv')) reader.readAsText(file); else reader.readAsArrayBuffer(file);
+}
+if(currentUser){ document.getElementById('loginScreen').style.display='none'; document.getElementById('appContent').style.display='block'; markOnline(currentUser.user); applyPermissions(); }
+checkSetup(); startCloudListeners(); renderLoginUserList(); refreshMonthSelect(); refreshSiteSelects(); renderAll();
+</script>
+</body>
+</html>
